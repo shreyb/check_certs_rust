@@ -7,6 +7,8 @@ use std::{env, fs, path::PathBuf};
 use clap::{Arg, ArgGroup, Command, arg};
 use yaml_rust2::{Yaml, YamlLoader};
 
+mod tests;
+
 const DEFAULT_CONFIG: &str = "/etc/managed-proxies/managedProxies.yml";
 
 fn main() {
@@ -19,7 +21,13 @@ fn main() {
         filename: matches.get_one::<String>("filename"),
         accountname: matches.get_one::<String>("accountname"),
         experiment: matches.get_one::<String>("experiment"),
-        config: matches.get_one::<String>("config"),
+        config: matches.get_one::<String>("config").expect(
+            format!(
+                "Configuration should either be provided or be the default value {}",
+                DEFAULT_CONFIG
+            )
+            .as_str(),
+        ),
     };
 
     let root = env::current_dir().expect("Can't find current directory");
@@ -44,8 +52,7 @@ where
     if let Some(val) = args.filename {
         filename = path::PathBuf::from(val)
     } else {
-        let default_config = &String::from(DEFAULT_CONFIG);
-        let config = args.config.unwrap_or(default_config);
+        let config = args.config;
         let experiment = args
             .experiment
             .ok_or("Since filename is not specified, experiment should be specified")?;
@@ -105,7 +112,7 @@ struct RunArgs<'a> {
     filename: Option<&'a String>,
     accountname: Option<&'a String>,
     experiment: Option<&'a String>,
-    config: Option<&'a String>,
+    config: &'a String,
 }
 
 // Utility functions
