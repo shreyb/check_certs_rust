@@ -3,7 +3,7 @@ use std::path;
 use std::process;
 use std::{env, fs};
 
-use clap::{ArgGroup, Command, arg};
+use clap::{Arg, ArgGroup, Command, arg};
 use yaml_rust2::{Yaml, YamlLoader};
 
 mod tests;
@@ -114,10 +114,14 @@ fn create_command_with_args() -> Command {
         .arg_required_else_help(true)
 
         // Config/experiment/account arg group
-        .arg(arg!(-c --config     <FILE>    "Configuration file")
+        .arg(Arg::new("config")
+            .long("config")
+            .value_name("FILE")
+            .require_equals(true)
             .requires("accountname")
             .requires("experiment")
-            .default_value(DEFAULT_CONFIG)
+            .default_missing_value(DEFAULT_CONFIG)
+            .help("Configuration file")
         )
         .arg(arg!(-e --experiment <EXPERIMENT>   "Experiment name from config file (must be used with -c/--config and -a/--accountname")
             .requires("accountname"))
