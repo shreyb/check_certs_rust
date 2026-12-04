@@ -8,6 +8,9 @@ mod tests {
     use test_log::test;
     use tmp_env::{self, TmpDir, create_temp_dir};
 
+    #[cfg((test))]
+    const DEFAULT_CONFIG: &str = "/etc/managed-proxies/managedProxies.yml";
+
     #[test]
     fn get_cert_path_config_file() {
         let tmp_path = tmp_dir_with_config(

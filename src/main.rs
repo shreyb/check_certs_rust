@@ -1,17 +1,19 @@
+use std::env::VarError;
 use std::io::{self, Write};
 use std::path;
 use std::process;
-use std::{env, fs};
+use std::{env, fs, path::PathBuf};
 
 use clap::{Arg, ArgGroup, Command, arg};
 use yaml_rust2::{Yaml, YamlLoader};
 
-mod tests;
-
 const DEFAULT_CONFIG: &str = "/etc/managed-proxies/managedProxies.yml";
 
 fn main() {
-    let matches = create_command_with_args().get_matches();
+    let d = Defaults {
+        config: DEFAULT_CONFIG,
+    };
+    let matches = create_command_with_args(d).get_matches();
 
     let args = RunArgs {
         filename: matches.get_one::<String>("filename"),
@@ -108,8 +110,15 @@ struct RunArgs<'a> {
 
 // Utility functions
 
+// Holds all the defaults that we want to pass into the command constructor. For a single default,
+// it's overkill, but this struct exists as a container in case it needs to be expanded in the
+// future.
+struct Defaults {
+    config: &'static str,
+}
+
 /// Define our args to parse
-fn create_command_with_args() -> Command {
+fn create_command_with_args(defaults: Defaults) -> Command {
     Command::new("check_cert")
         .arg_required_else_help(true)
 
@@ -117,10 +126,9 @@ fn create_command_with_args() -> Command {
         .arg(Arg::new("config")
             .long("config")
             .value_name("FILE")
-            .require_equals(true)
             .requires("accountname")
             .requires("experiment")
-            .default_missing_value(DEFAULT_CONFIG)
+            .default_value(defaults.config)
             .help("Configuration file")
         )
         .arg(arg!(-e --experiment <EXPERIMENT>   "Experiment name from config file (must be used with -c/--config and -a/--accountname")
