@@ -1,8 +1,7 @@
-use std::env::VarError;
 use std::io::{self, Write};
 use std::path;
 use std::process;
-use std::{env, fs, path::PathBuf};
+use std::{env, fs};
 
 use clap::{Arg, ArgGroup, Command, arg};
 use yaml_rust2::{Yaml, YamlLoader};
@@ -62,10 +61,10 @@ where
         filename = get_cert_path(root, config, experiment, accountname)?;
     }
 
-    // Get our cert filename
-    if let Err(e) = stdout.write_all(&format!("Filename: {}\n", filename.display()).as_bytes()) {
-        return Err(format!("Could not write filename to stdout: {e}"));
-    }
+    // Get our cert filename and make sure it exists
+    stdout
+        .write_all(&format!("Filename: {}\n", filename.display()).as_bytes())
+        .or_else(|e| Err(format!("Could not write filename to stdout: {e}")))?;
 
     if let Ok(exists) = filename.try_exists() {
         if !exists {
@@ -92,9 +91,10 @@ where
         .output();
     match out {
         Ok(_out) => {
-            if let Err(e) = stdout.write(&_out.stdout) {
-                return Err(format!("Could not write output to stdout {}", e));
-            };
+            stdout
+                .write(&_out.stdout)
+                .or_else(|e| Err(format!("Could not write output to stdout {}", e)))?;
+
             if !_out.status.success() {
                 return Err(format!(
                     "openssl command failed.  The input file {} is probably not a valid cert file.",

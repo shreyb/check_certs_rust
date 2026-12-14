@@ -60,38 +60,6 @@ mod tests {
         assert_eq!(res, Ok(expected));
     }
 
-    //TODO: Fix this.  Need to override DEFAULT_CONFIG
-    //Test that if we don't specify a cert path, we get the default value
-    #[test]
-    fn run_get_cert_path_config_default() {
-        let tmp_path = create_temp_dir().expect("Couldn't create temp dir");
-        let filename = PathBuf::from(tmp_path.as_path()).join("fake_config.yml");
-        let default_config = filename.as_os_str().to_str().expect("This should be a str");
-
-        // If default config file exists, move it somewhere else
-        let args = RunArgs {
-            accountname: Some(&String::from("expt")),
-            filename: None,
-            experiment: Some(&String::from("acct")),
-            // config: &String::from(default_config),
-            config: &String::from("config"),
-        };
-
-        let mut out = std::io::Cursor::new(vec![]);
-        if let Err(res) = run(args, &mut out, path::PathBuf::from("fakeroot")) {
-            println!("{}", res);
-        }
-        println!("From test: {}", String::from_utf8_lossy(out.get_ref()));
-        // let blah = run(args, &mut out, path::PathBuf::from("fakeroot"));
-        // assert!(run(args, &mut out, path::PathBuf::from("fakeroot")).is_ok());
-        // assert!(
-        //     run(args, &mut out, path::PathBuf::from("fakeroot"))
-        //         .is_err_and(|e| e.contains("File not found")),
-        //     "Should have gotten an Err"
-        // );
-        //
-    }
-
     #[test]
     fn run_get_cert_path_config_experiment_accountname_not_specified() {
         struct TestArgs<'a> {
